@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Data Easy to Prism v1.0 by ILYH</title>
+<title>Easy Data to Prism by ILYH</title>
 <script>
 /* @license
 Papa Parse
@@ -39,15 +39,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
 </script>
 <style>
-:root{--bg:#f0f4f8;--surface:#fff;--border:#d0d7e3;--primary:#1e4d8c;--primary-lt:#e8eef7;--primary-dk:#163a6b;--text:#1a2b3c;--muted:#6b7a8d}
+:root{--bg:#f0f4f8;--surface:#fff;--border:#d0d7e3;--primary:#003865;--primary-lt:#dbe8f5;--primary-dk:#002b4d;--text:#1a2b3c;--muted:#6b7a8d;--brand:#003865;--brand-mid:#0f4f83}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{font-size:15px}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-header{background:var(--primary);color:#fff;padding:14px 22px 10px;box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
-header>div:first-child{flex:1}
-header h1{font-size:1.9rem;font-weight:700;margin:0}
-header p{font-size:.8rem;opacity:.7;margin:2px 0 0 0}
-header .author{font-size:.8rem;opacity:.7;font-weight:400;margin:4px 0 0 0;text-align:right}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#f3f6fa 0%,#eaf0f7 100%);color:var(--text);min-height:100vh}
+header{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-mid) 100%);color:#fff;padding:16px 24px 12px;box-shadow:0 3px 18px rgba(0,0,0,.18)}
+header h1{font-size:1.9rem;font-weight:700;letter-spacing:.2px;margin:0}
+header p{font-size:.8rem;opacity:.78;margin-top:3px}
+header .author{font-size:.8rem;opacity:.78;margin-top:2px;text-align:right}
 .copyright{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:.75rem;color:var(--muted);background:rgba(240,244,248,.95);backdrop-filter:blur(4px);padding:7px 12px;border-top:1px solid var(--border);z-index:100}
 main{max-width:960px;margin:0 auto;padding:28px 18px 100px;display:flex;flex-direction:column;gap:20px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:24px 28px}
@@ -136,11 +134,9 @@ button:active{translate:0 1px;box-shadow:none!important}
 <body>
 
 <header>
-  <div>
-    <h1>Data Easy to Prism v1.0</h1>
-    <p>Convert Matrix data to GraphPad Prism import format &mdash; XY &middot; Column &middot; Grouped &middot; Survival</p>
-    <p class="author">by ILYH</p>
-  </div>  
+  <h1>Easy Data to Prism v1.0</h1>
+  <p>Convert Matrix data to GraphPad Prism import format</p>
+  <p class="author">By ILYH</p>
 </header>
 
 <main>
@@ -1356,15 +1352,18 @@ function renderOutput(allRows, statLine, pills, removed, tipHtml, highlightFirst
 
   previewNote.textContent = dataRows.length + ' data rows · ' + showC + ' columns.';
 
+  const MAX_PREV = 200;
   let html = '<table><thead><tr>';
   for (let c = 0; c < showC; c++)
     html += '<th' + (c === 0 && highlightFirstCol ? ' class="xh"' : '') + '>' + esc(allRows[0][c] ?? '') + '</th>';
   html += '</tr></thead><tbody>';
-  for (let ri = 0; ri < dataRows.length; ri++) {
+  for (let ri = 0; ri < Math.min(dataRows.length, MAX_PREV); ri++) {
     html += '<tr>';
     for (let c = 0; c < showC; c++) html += '<td>' + esc(dataRows[ri][c] ?? '') + '</td>';
     html += '</tr>';
   }
+  if (dataRows.length > MAX_PREV)
+    html += '<tr class="more"><td colspan="' + showC + '">… ' + (dataRows.length - MAX_PREV) + ' more rows (not shown in preview)</td></tr>';
   html += '</tbody></table>';
   previewWrap.innerHTML = html;
 
@@ -1440,11 +1439,14 @@ function buildPanelHTML(out) {
   for (let c = 0; c < showC; c++)
     tbl += '<th' + (c===0 && out.highlightFirstCol ? ' class="xh"' : '') + '>' + esc(allRows[0][c]??'') + '</th>';
   tbl += '</tr></thead><tbody>';
-  for (let ri = 0; ri < dataRows.length; ri++) {
+  const MAX_PREV_TAB = 200;
+  for (let ri = 0; ri < Math.min(dataRows.length, MAX_PREV_TAB); ri++) {
     tbl += '<tr>';
     for (let c = 0; c < showC; c++) tbl += '<td>' + esc(dataRows[ri][c]??'') + '</td>';
     tbl += '</tr>';
   }
+  if (dataRows.length > MAX_PREV_TAB)
+    tbl += '<tr class="more"><td colspan="' + showC + '">… ' + (dataRows.length - MAX_PREV_TAB) + ' more rows (not shown in preview)</td></tr>';
   tbl += '</tbody></table>';
   return '<div class="summary-box"><div class="summary-stat">' + out.statLine + rm + '</div><div class="pill-wrap">' + out.pills + '</div></div>'
     + '<p style="font-size:.82rem;color:#64748b;margin-bottom:8px">' + dataRows.length + ' data rows · ' + showC + ' columns.</p>'
@@ -1474,6 +1476,17 @@ downloadBtn.addEventListener('click', () => {
 });
 
 // \u2500\u2500 utils \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// ── chart auto-resize ───────────────────────────────────────────────────────
+let _resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    const cv = $('chartCanvas');
+    if (_lastChartRows && selectedType && cv && $('staticOutput').style.display !== 'none')
+      drawPrismChart(cv, selectedType, _lastChartRows);
+  }, 250);
+});
+
 function pad(n)       { return String(n).padStart(2, '0'); }
 function esc(s)       { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function showError(m)  { errorMsg.textContent  = m; errorMsg.style.display='';  logMsg.style.display='none'; }
